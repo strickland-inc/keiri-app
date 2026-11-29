@@ -238,7 +238,7 @@ function ledgerSteps({ doc, party, issuer }: DocumentSheetInput): SheetStep[] {
     { do: "rowHeight", row: notesRow, px: notesHeight(notes) },
     { do: "format", range: notesRange, wrap: true, vertical: "middle" },
     { do: "borderBottom", range: notesRange },
-    { do: "format", range: "H5", horizontal: "right" },
+    { do: "format", range: "H5", horizontal: "left" },
     { do: "format", range: "F13", horizontal: "center" },
     { do: "format", range: "G13:H13", horizontal: "left" },
   ];
