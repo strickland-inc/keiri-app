@@ -2,7 +2,7 @@
  * Cloudflare Workers へデプロイする。
  *
  * 秘密の値（接続コードと、任意の API キー）は .env.local から読み、デプロイに同梱する。
- * 環境変数にもあれば、環境変数を優先する。値は画面にもログにも出さない（名前だけ表示する）。
+ * KEIRI_ で始まる名前だけは、環境変数にあれば環境変数を優先する。値は画面にもログにも出さない（名前だけ表示する）。
  * 同梱に使う一時ファイルは、デプロイのあと必ず消す。
  *
  * 先に `npx cf auth login` で Cloudflare にログインしておく。
@@ -46,7 +46,19 @@ function readEnvLocal() {
 
 const localEnv = readEnvLocal();
 const names = readSecretNames();
-const valueOf = (name) => process.env[name] || localEnv[name] || "";
+// 環境変数から取るのは、このアプリ専用の名前（KEIRI_ で始まる）だけにする。
+// GEMINI_API_KEY などの汎用の名前は、シェルに別の用途で入っていることが多く、
+// 意図せず同梱してしまうので、.env.local に書いたものだけを使う。
+const fromEnv = (name) => (name.startsWith("KEIRI_") ? process.env[name] : "");
+const valueOf = (name) => fromEnv(name) || localEnv[name] || "";
+const ignored = names.filter(
+  (name) => !name.startsWith("KEIRI_") && process.env[name] && !localEnv[name],
+);
+if (ignored.length > 0) {
+  console.log(
+    `環境変数にある ${ignored.join(", ")} は同梱しない（使うなら .env.local に書く）`,
+  );
+}
 const secrets = Object.fromEntries(
   names.filter(valueOf).map((name) => [name, valueOf(name)]),
 );

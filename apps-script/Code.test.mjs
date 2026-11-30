@@ -685,6 +685,18 @@ test("issueConnectionCode は URL の形が違えば例外にする", () => {
   assert.equal(gateway.properties.getProperty("KEIRI_KEY"), null);
 });
 
+test("issueConnectionCode は Workspace の /a/macros/<ドメイン>/ の URL を短い形に直して受け付ける", () => {
+  const gateway = loadGateway();
+  const code = gateway.context.issueConnectionCode(
+    "https://script.google.com/a/macros/example.com/s/AKfycbTEST_id-1/exec",
+    false,
+  );
+  const payload = JSON.parse(
+    Buffer.from(code.slice("keiri1_".length), "base64url").toString("utf8"),
+  );
+  assert.equal(payload.u, WEB_APP_URL);
+});
+
 test("issueConnectionCode は keiri1_ で始まるコードを返し、戻すと URL と鍵が読める", () => {
   const gateway = loadGateway();
   const code = gateway.context.issueConnectionCode(` ${WEB_APP_URL} `, false);
