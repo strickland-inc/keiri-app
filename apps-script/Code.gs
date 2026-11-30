@@ -59,7 +59,13 @@ function showDialog_(rotate) {
  * 発行する前に、その URL へ実際に要求を送って、アプリから届く状態かを確かめる。
  */
 function issueConnectionCode(url, rotate) {
-  const webAppUrl = String(url || "").trim();
+  // Google Workspace のアカウントで公開すると /a/macros/<ドメイン>/s/…/exec の形になる。同じデプロイを指すので、短い形に直す。
+  const webAppUrl = String(url || "")
+    .trim()
+    .replace(
+      /^https:\/\/script\.google\.com\/a\/macros\/[^/]+\/s\//,
+      "https://script.google.com/macros/s/",
+    );
   if (
     !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(webAppUrl)
   ) {
